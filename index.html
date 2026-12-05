@@ -53,6 +53,43 @@
       --shadow:0 12px 32px rgba(0,0,0,.45);
     }
   }
+  /* Day / night theme — set by JS from Clapham sunrise & sunset (overrides system setting) */
+  html[data-theme="light"]{
+    --bg:#EDEBE6; --bg2:#E3E0D8;
+    --surface:#FFFFFF; --surface2:#F6F4EF; --surface3:#ECE9E1;
+    --ink:#13171C; --ink2:#2B323B; --muted:#66707C; --faint:#8A94A0;
+    --line:#DDD9CF; --line2:#CFCABd;
+    --red:#DC241F; --red-ink:#B91C14;
+    --green-soft:#E6F6EC;
+    --shadow:0 10px 30px rgba(20,22,18,.08), 0 2px 8px rgba(20,22,18,.06);
+    color-scheme: light;
+  }
+  html[data-theme="dark"]{
+    --bg:#0C0F12; --bg2:#0C0F12;
+    --surface:#171B20; --surface2:#1D2228; --surface3:#242A31;
+    --ink:#F2F3F0; --ink2:#D8DDE2; --muted:#9AA6B2; --faint:#6E7B88;
+    --line:#262D34; --line2:#323B44;
+    --red:#FF4B44; --red-ink:#FF7A74;
+    --green-soft:#122A1B;
+    --shadow:0 12px 32px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] .card-title .bar{background:#fff;border-color:#fff}
+  html[data-theme="dark"] .card-title .bar.red{background:var(--red);border-color:var(--red)}
+  html[data-theme="dark"] .card-title .bar.green{background:var(--green);border-color:var(--green)}
+  html[data-theme="light"] .card-title .bar{background:var(--northern);border-color:var(--line2)}
+  html[data-theme="light"] .card-title .bar.red{background:var(--red);border-color:var(--red)}
+  html[data-theme="light"] .card-title .bar.green{background:var(--green);border-color:var(--green)}
+  html[data-theme="dark"] .status-banner.warn{background:#2E2410;color:#F3DFAE;border-color:#5A4718}
+  html[data-theme="light"] .status-banner.warn{background:#FFF4DE;color:#4A3500;border-color:#EBCB8A}
+  html[data-theme="dark"] .line-status.good{color:#5ED68A}
+  html[data-theme="light"] .line-status.good{color:var(--green-dark)}
+  html[data-theme="dark"] .w-live.on{color:#5ED68A}
+  html[data-theme="light"] .w-live.on{color:var(--green-dark)}
+  @media (prefers-reduced-motion: no-preference){
+    body{transition:background-color .6s ease,color .6s ease}
+    .card,.nav,.chip{transition:background-color .6s ease,border-color .6s ease}
+  }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
@@ -118,15 +155,18 @@
   .grid{display:grid;gap:16px}
   @media(min-width:760px){.grid-2{grid-template-columns:1fr 1fr}}
 
-  /* ---------- HOME — fixed tile dashboard (no scroll) ---------- */
-  body.home-active{height:100dvh;overflow:hidden}
-  body.home-active .app{height:100dvh;max-height:100dvh;display:flex;flex-direction:column;padding:14px 16px 14px;overflow:hidden}
-  body.home-active .topbar{padding:2px 2px 10px;flex:none;align-items:center}
-  body.home-active .clock{font-size:clamp(40px,5.2vw,60px)}
-  body.home-active .dateline{font-size:15px;margin-top:2px}
-  body.home-active .greeting{font-size:11px}
-  body.home-active .nav{margin:10px auto 12px;flex:none;width:100%}
-  body.home-active #view-home.active{display:flex;flex-direction:column;flex:1;min-height:0;animation:none}
+  /* ---------- HOME — fixed tile dashboard (no scroll, fits tablet screen) ---------- */
+  body.home-active{height:100dvh;max-height:100dvh;overflow:hidden;overscroll-behavior:none}
+  body.home-active #appView{height:100dvh;max-height:100dvh;overflow:hidden}
+  body.home-active .app{height:100dvh;max-height:100dvh;display:flex;flex-direction:column;padding:10px 14px 10px;overflow:hidden}
+  body.home-active .topbar{padding:0 2px 8px;flex:none;align-items:center;flex-wrap:nowrap;border-bottom-width:2px;min-height:0}
+  body.home-active .clock-wrap{min-width:0}
+  body.home-active .clock{font-size:clamp(36px,6vh,48px);line-height:1}
+  body.home-active .dateline{font-size:14px;margin-top:2px;white-space:nowrap}
+  body.home-active .greeting{font-size:10.5px}
+  body.home-active .nav{margin:8px auto 10px;flex:none;width:100%;padding:4px}
+  body.home-active .tab{min-height:40px;padding:6px 4px}
+  body.home-active #view-home.active{display:flex;flex-direction:column;flex:1;min-height:0;animation:none;overflow:hidden}
   .home-tiles{
     display:grid;gap:12px;flex:1;min-height:0;height:100%;
     grid-template-columns:1.5fr 1fr 1fr;
@@ -222,6 +262,33 @@
     body.home-active .nav{margin:6px auto 8px;padding:4px}
     body.home-active .tab{min-height:40px;padding:7px 4px}
     body.home-active .clock{font-size:36px}
+  }
+  /* Lenovo Tab M8 HD (TB-8505F) — 1280 x 800 landscape: exact one-screen fit */
+  @media(min-width:1000px) and (max-width:1400px) and (max-height:880px) and (orientation:landscape){
+    body.home-active .app{padding:8px 12px}
+    body.home-active .clock{font-size:44px}
+    body.home-active .nav{margin:6px auto 8px}
+    body.home-active .tab{min-height:38px;padding:5px 4px}
+    .home-tiles{gap:10px}
+    .tile-trains .dep-row{padding:8px 14px}
+    .tile-trains .dep-dest{font-size:16px}
+    .tile-trains .dep-due{font-size:19px}
+    .tile .card-head{padding:10px 14px 0}
+    .tile .card-pad{padding:10px 14px 12px}
+    .tile-weather .weather-temp{font-size:38px}
+    .tile-weather #wxIcon{font-size:34px !important}
+    .tile-weather .hours{margin-top:8px}
+    .tile-weather .hour{padding:5px 4px}
+    .tile-news .headline-list li{padding:6px 0}
+    .tile-news .headline-list a{font-size:14.5px}
+    .tile-status .line-row{padding:5px 2px}
+  }
+  /* Short landscape viewports (browser chrome / scaled CSS pixels): keep every tile on screen */
+  @media(max-height:600px) and (orientation:landscape){
+    body.home-active .tile-weather .hours{display:none}
+    body.home-active .clock{font-size:34px}
+    body.home-active .greeting{display:none}
+    body.home-active .nav{margin:5px auto 6px}
   }
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
   .card-pad{padding:20px}
@@ -437,12 +504,6 @@
       <div class="greeting" id="greeting">Good morning</div>
       <div class="clock" id="clock">--:--<small></small></div>
       <div class="dateline" id="dateline">— <span>· Clapham, London</span></div>
-    </div>
-    <div class="top-actions">
-      <div class="chip" id="weatherChip" title="Weather in Clapham from Open-Meteo"><span aria-hidden="true">🌦️</span><span id="weatherChipText">Weather…</span></div>
-      <div class="chip" id="lineChip"><span class="dot" id="lineDot"></span><span id="lineChipText">Northern line…</span></div>
-      <button class="icon-btn" id="wakeBtn" aria-pressed="false" title="Keep screen awake" aria-label="Keep screen awake">☀️</button>
-      <button class="icon-btn" id="dimBtn" aria-pressed="false" title="Night dim — soften the screen" aria-label="Night dim">🌙</button>
     </div>
   </header>
 
@@ -740,6 +801,38 @@
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
 
+  /* ---------- Day / night theme from Clapham sunrise & sunset (Open-Meteo) ---------- */
+  var sunTimes = null; // {sunrise:Date, sunset:Date, day:'YYYY-MM-DD'} in Europe/London local time
+  var lastSunFetch = 0;
+  function applyDayNight(){
+    var theme, now = new Date();
+    if(sunTimes && sunTimes.day === now.toDateString()){
+      theme = (now >= sunTimes.sunrise && now < sunTimes.sunset) ? 'light' : 'dark';
+    } else {
+      // Fallback until today's sun times load (and to trigger a refetch on a new day)
+      var h = now.getHours();
+      theme = (h >= 7 && h < 19) ? 'light' : 'dark';
+      if(Date.now() - lastSunFetch > 600000) fetchSunTimes();
+    }
+    if(document.documentElement.getAttribute('data-theme') !== theme){
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  }
+  function fetchSunTimes(){
+    lastSunFetch = Date.now();
+    var url='https://api.open-meteo.com/v1/forecast?latitude=51.465&longitude=-0.132&daily=sunrise,sunset&forecast_days=1&timezone=Europe%2FLondon';
+    fetch(url).then(function(r){ if(!r.ok) throw new Error(); return r.json(); }).then(function(d){
+      if(d && d.daily && d.daily.sunrise && d.daily.sunrise[0] && d.daily.sunset && d.daily.sunset[0]){
+        sunTimes = { sunrise:new Date(d.daily.sunrise[0]), sunset:new Date(d.daily.sunset[0]), day:new Date().toDateString() };
+        applyDayNight();
+      }
+    }).catch(function(){ /* keep fallback theme; retried on the hourly weather cycle */ });
+  }
+  applyDayNight();
+  fetchSunTimes();
+  setInterval(applyDayNight, 60000);
+  setInterval(fetchSunTimes, 6*3600000);
+
   /* ---------- Tabs ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   function show(name){
@@ -937,7 +1030,7 @@
       $('wxTemp').textContent=Math.round(cur.temperature_2m)+'°';
       $('wxDesc').textContent=info[0];
       $('wxSub').textContent='Feels like London today · wind '+Math.round(cur.wind_speed_10m||0)+' km/h';
-      $('weatherChipText').textContent='Clapham '+Math.round(cur.temperature_2m)+'° · '+info[0];
+      var wct=$('weatherChipText'); if(wct) wct.textContent='Clapham '+Math.round(cur.temperature_2m)+'° · '+info[0];
       var hh=$('wxHours');
       if(hh && d.hourly){
         var hr=new Date().getHours(); var out='';
@@ -952,7 +1045,7 @@
       var wt=$('wxTemp'); if(wt) wt.textContent='';
       $('wxDesc').textContent='Weather unavailable';
       $('wxSub').textContent='Couldn’t reach the forecast — try again shortly.';
-      $('weatherChipText').textContent='Weather unavailable';
+      var wct2=$('weatherChipText'); if(wct2) wct2.textContent='Weather unavailable';
     });
   }
   fetchWeather(); setInterval(fetchWeather, 3600000);

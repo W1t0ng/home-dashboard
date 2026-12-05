@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<link rel="icon" href="data:," />
+<title>Home Dashboard — Clapham North</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDEBE6; --bg2:#E3E0D8;
+    --surface:#FFFFFF; --surface2:#F6F4EF; --surface3:#ECE9E1;
+    --ink:#13171C; --ink2:#2B323B; --muted:#66707C; --faint:#8A94A0;
+    --line:#DDD9CF; --line2:#CFCABd;
+    --red:#DC241F; --red-ink:#B91C14;
+    --northern:#000000; --amber:#FF9E16; --amber-bright:#FFB340;
+    --board:#11100E; --board2:#1A1916;
+    --green:#1DB954; --green-dark:#148A3C; --green-soft:#E6F6EC;
+    --blue:#0B5FA5; --gold:#9A6B00;
+    --shadow:0 10px 30px rgba(20,22,18,.08), 0 2px 8px rgba(20,22,18,.06);
+    --radius:20px; --radius-s:14px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0C0F12; --bg2:#0C0F12;
+      --surface:#171B20; --surface2:#1D2228; --surface3:#242A31;
+      --ink:#F2F3F0; --ink2:#D8DDE2; --muted:#9AA6B2; --faint:#6E7B88;
+      --line:#262D34; --line2:#323B44;
+      --red:#FF4B44; --red-ink:#FF7A74;
+      --green-soft:#122A1B;
+      --shadow:0 12px 32px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  button,[role="button"],a{touch-action:manipulation}
+  button{min-height:48px}
+  a{min-height:32px}
+  .mono{font-family:"IBM Plex Mono", ui-monospace, monospace}
+  .serif{font-family:"Newsreader", Georgia, serif}
+
+  /* ---------- App shell ---------- */
+  .app{max-width:1240px;margin:0 auto;padding:18px 18px 48px}
+  @media(min-width:900px){.app{padding:26px 28px 40px}}
+
+  /* Top clock bar */
+  .topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding:6px 2px 18px;border-bottom:3px solid var(--ink)}
+  .clock-wrap{min-width:260px}
+  .greeting{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red-ink)}
+  .clock{font-size:clamp(56px,9vw,96px);line-height:.95;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .clock small{font-size:.42em;font-weight:700;color:var(--muted);letter-spacing:0}
+  .dateline{margin-top:6px;font-size:17px;color:var(--ink2);font-weight:600}
+  .dateline span{color:var(--muted);font-weight:500}
+  .top-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:10px 14px;font-weight:700;font-size:14px;box-shadow:var(--shadow);min-height:48px;
+  }
+  .chip .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+  .chip .dot.warn{background:var(--amber)}
+  .icon-btn{
+    width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow);font-size:19px;
+  }
+  .icon-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .icon-btn:focus-visible,.tab:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+  /* Nav — sticky pill at the top on every size, so it never covers content */
+  .nav{
+    position:sticky;top:10px;z-index:40;background:color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;max-width:760px;margin:16px auto 20px;padding:6px;box-shadow:var(--shadow);
+  }
+  .nav-inner{max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tab{
+    border:1px solid transparent;background:transparent;color:var(--muted);border-radius:999px;cursor:pointer;
+    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;padding:10px 4px;font-family:inherit;min-height:48px;
+  }
+  .tab .ic{font-size:19px;line-height:1}
+  .tab .lb{font-size:13.5px;font-weight:800;letter-spacing:.02em}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+  @media(max-width:480px){.tab .lb{font-size:12.5px}.tab{gap:5px}}
+
+  /* Views */
+  .view{display:none}
+  .view.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.view.active{animation:none}}
+
+  /* Cards & grid */
+  .grid{display:grid;gap:16px}
+  @media(min-width:760px){.grid-home{grid-template-columns:1.35fr .9fr}.grid-2{grid-template-columns:1fr 1fr}}
+  @media(min-width:1020px){.grid-home{grid-template-columns:1.45fr 1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .card-pad{padding:20px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 0}
+  .card-title{font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .card-title .bar{width:22px;height:10px;border-radius:3px;background:var(--northern);border:1px solid var(--line2);flex:none}
+  @media(prefers-color-scheme:dark){.card-title .bar{background:#fff;border-color:#fff}}
+  .card-title .bar.red{background:var(--red);border-color:var(--red)}
+  .card-title .bar.green{background:var(--green);border-color:var(--green)}
+  .text-link{font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 2px}
+  .text-link:hover{text-decoration:underline}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid var(--ink);
+    background:var(--ink);color:var(--bg);font-family:inherit;font-weight:800;font-size:15px;padding:12px 20px;cursor:pointer;text-decoration:none;min-height:48px;
+  }
+  .btn.secondary{background:transparent;color:var(--ink)}
+  .btn.green{background:var(--green);border-color:var(--green);color:#06130A}
+  .btn:active{transform:scale(.98)}
+
+  /* Departure board (LED) */
+  .board{background:var(--board);color:#F5EFE2;border-radius:var(--radius);overflow:hidden;border:1px solid #2A2822;box-shadow:var(--shadow)}
+  .board-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:var(--board2);border-bottom:1px solid #2E2B24;flex-wrap:wrap}
+  .board-head .stn{font-weight:800;font-size:16px;letter-spacing:.01em;color:#fff}
+  .board-head .stn span{color:var(--amber-bright)}
+  .live-pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#BFF0CE}
+  .live-pill i{width:8px;height:8px;border-radius:50%;background:var(--green);display:block;animation:pulse 1.6s infinite}
+  .live-pill.off{color:#FFD9A8}.live-pill.off i{background:var(--amber);animation:none}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion: reduce){.live-pill i{animation:none}}
+  .dep-row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:14px 18px;border-bottom:1px solid #23211C;align-items:center}
+  .dep-row:last-child{border-bottom:none}
+  .dep-dest{font-size:19px;font-weight:700;color:#fff;line-height:1.2}
+  .dep-dest small{display:block;font-size:13px;font-weight:500;color:#B9B2A0;margin-top:2px}
+  .dep-due{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:700;color:var(--amber-bright);white-space:nowrap;text-align:right}
+  .dep-due.due{color:#7EE2A0}
+  .dep-due small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8E8878;text-align:right}
+  .board-mini .dep-dest{font-size:16px}.board-mini .dep-due{font-size:18px}
+  .board-mini .dep-row{padding:11px 16px}
+  .board-foot{padding:11px 18px;font-size:12.5px;color:#9A9587;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0B0A09}
+  .board-foot a{color:#D8D2C2}
+
+  .status-banner{border-radius:var(--radius-s);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
+  .status-banner.good{background:var(--green-soft);border:1px solid color-mix(in srgb, var(--green) 35%, var(--line))}
+  .status-banner.warn{background:#FFF4DE;border:1px solid #EBCB8A;color:#4A3500}
+  @media(prefers-color-scheme:dark){.status-banner.warn{background:#2E2410;color:#F3DFAE;border-color:#5A4718}}
+  .status-banner strong{display:block;font-size:16px}
+  .status-ico{font-size:20px;line-height:1.2;flex:none}
+
+  .lines-list{display:grid;gap:0}
+  .line-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .line-row:last-child{border-bottom:none}
+  .line-badge{color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:6px;min-width:96px;text-align:center;flex:none}
+  .line-status{margin-left:auto;font-weight:700;font-size:14px;text-align:right}
+  .line-status.good{color:var(--green-dark)}
+  @media(prefers-color-scheme:dark){.line-status.good{color:#5ED68A}}
+
+  /* Weather */
+  .weather-big{display:flex;align-items:center;gap:16px}
+  .weather-temp{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .weather-desc{font-size:16px;font-weight:700}
+  .weather-sub{color:var(--muted);font-size:14px;margin-top:3px;line-height:1.45}
+  .hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .hour{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .hour b{display:block;font-size:15px}.hour span{font-size:12px;color:var(--muted);font-weight:700}
+
+  /* Spotify */
+  .spot-hero{background:#101613;color:#EEF5F0;border-radius:var(--radius);overflow:hidden;border:1px solid #223028;box-shadow:var(--shadow)}
+  .spot-top{display:flex;gap:18px;padding:20px;flex-wrap:wrap}
+  .album{
+    width:132px;height:132px;border-radius:14px;flex:none;position:relative;overflow:hidden;
+    background:conic-gradient(from 210deg,#1DB954,#0E5C2E,#E8B33C,#1DB954);display:flex;align-items:center;justify-content:center;
+  }
+  .album::after{content:"";position:absolute;inset:34px;border-radius:50%;background:#0D120F;border:2px solid rgba(255,255,255,.25)}
+  .album span{position:relative;z-index:1;font-size:30px}
+  .spot-meta{flex:1;min-width:220px}
+  .spot-kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7EE2A0}
+  .spot-title{font-size:28px;font-weight:800;line-height:1.1;margin:6px 0 4px}
+  .spot-artist{color:#A9BDB0;font-size:16px;font-weight:600}
+  .spot-note{margin-top:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.5;color:#D9E6DC}
+  .progress{height:6px;background:rgba(255,255,255,.18);border-radius:99px;margin:0 20px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--green);border-radius:99px;width:0%}
+  .time-row{display:flex;justify-content:space-between;padding:7px 20px 0;font-size:12px;color:#93A89A;font-weight:700}
+  .controls{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px 6px;flex-wrap:wrap}
+  .ctl{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:19px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .ctl.play{width:66px;height:66px;background:var(--green);color:#06130A;border-color:var(--green);font-size:24px}
+  .ctl:active{transform:scale(.96)}
+  .vol-row{display:flex;align-items:center;gap:12px;padding:8px 22px 20px;color:#A9BDB0;font-size:14px;font-weight:700}
+  input[type="range"]{flex:1;accent-color:var(--green);height:36px}
+  .playlists{display:grid;gap:10px}
+  @media(min-width:640px){.playlists{grid-template-columns:1fr 1fr}}
+  .pl{display:flex;gap:13px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink)}
+  .pl:hover{border-color:var(--faint)}
+  .pl-art{width:52px;height:52px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:21px;color:#fff}
+  .pl b{display:block;font-size:15px}.pl span{font-size:13px;color:var(--muted)}
+
+  /* News */
+  .masthead{border-top:4px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 2px 14px;text-align:center}
+  .masthead .paper{font-family:"Newsreader",serif;font-size:clamp(34px,6vw,54px);font-weight:700;letter-spacing:-.01em;line-height:1}
+  .masthead .sub{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+  .lead{padding:20px}
+  .lead .tag,.story .tag{font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--red-ink)}
+  .lead h2{font-family:"Newsreader",serif;font-size:clamp(28px,4.5vw,40px);line-height:1.05;margin:8px 0 10px;font-weight:700}
+  .lead p{font-size:16.5px;line-height:1.6;color:var(--ink2);margin:0}
+  .lead p + p{margin-top:10px}
+  .why{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin-top:14px;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+  .why b{color:var(--ink)}
+  .story{padding:18px 20px;border-top:1px solid var(--line)}
+  .story:first-child{border-top:none}
+  .story h3{font-family:"Newsreader",serif;font-size:21px;line-height:1.2;margin:6px 0 7px;font-weight:700}
+  .story h3 a{color:inherit;text-decoration:none}
+  .story h3 a:hover{text-decoration:underline}
+  .story p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink2)}
+  .story .src{margin-top:9px;font-size:12.5px;color:var(--muted);font-weight:700}
+  .story .src a{color:var(--muted)}
+  .headline-list{list-style:none;margin:0;padding:6px 20px 16px}
+  .headline-list li{padding:11px 0;border-bottom:1px solid var(--line)}
+  .headline-list li:last-child{border-bottom:none}
+  .headline-list a{color:var(--ink);text-decoration:none;font-family:"Newsreader",serif;font-size:18px;font-weight:600;line-height:1.3;display:block}
+  .headline-list a:hover{text-decoration:underline}
+  .headline-list span{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red-ink)}
+
+  .info-grid{display:grid;gap:10px}
+  @media(min-width:640px){.info-grid{grid-template-columns:1fr 1fr}}
+  .info-box{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .info-box b{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .info-box p{margin:0;font-size:15px;line-height:1.55}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .refresh-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .dim-on .app{filter:brightness(.55)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- Widget ---------- */
+  #widgetView{display:none}
+  html[data-hatch-view="widget"] #appView{display:none}
+  html[data-hatch-view="widget"] #widgetView{display:block}
+  .widget{
+    font-family:"Plus Jakarta Sans",sans-serif;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:22px;padding:14px;height:100vh;max-height:100vh;overflow:hidden;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  html[data-hatch-size="watch"] .widget, html[data-hatch-size="watch_round"] .widget{background:#000;color:#fff;border-color:#000;border-radius:0}
+  .w-time{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .w-date{font-size:13px;color:var(--muted);font-weight:700}
+  .w-train{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--board);color:#fff;border-radius:12px;padding:9px 12px;font-size:14px}
+  .w-train b{color:var(--amber-bright);font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+  .w-train small{display:block;font-size:10.5px;color:#9A9587;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .w-head{font-family:"Newsreader",serif;font-size:16px;font-weight:600;line-height:1.3}
+  .w-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .w-live{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .w-live.on{color:var(--green-dark)} .w-live.off{color:var(--gold)}
+  @media(prefers-color-scheme:dark){.w-live.on{color:#5ED68A}}
+  /* Small, medium & watch are short boxes: time + two trains + one status line only */
+  html[data-hatch-size="small"] .w-headline-block,
+  html[data-hatch-size="medium"] .w-headline-block,
+  html[data-hatch-size="watch"] .w-headline-block,
+  html[data-hatch-size="watch_round"] .w-headline-block{display:none}
+  html[data-hatch-size="small"] #wDate,
+  html[data-hatch-size="medium"] #wDate,
+  html[data-hatch-size="watch"] #wDate,
+  html[data-hatch-size="watch_round"] #wDate{display:none}
+  html[data-hatch-size="small"] .widget,
+  html[data-hatch-size="medium"] .widget,
+  html[data-hatch-size="watch"] .widget,
+  html[data-hatch-size="watch_round"] .widget{padding:10px 12px;gap:6px;justify-content:center}
+  html[data-hatch-size="small"] .w-time,
+  html[data-hatch-size="medium"] .w-time,
+  html[data-hatch-size="watch"] .w-time,
+  html[data-hatch-size="watch_round"] .w-time{font-size:25px}
+  html[data-hatch-size="small"] .w-train,
+  html[data-hatch-size="medium"] .w-train,
+  html[data-hatch-size="watch"] .w-train,
+  html[data-hatch-size="watch_round"] .w-train{font-size:12.5px;padding:7px 10px}
+  html[data-hatch-size="small"] .w-label{font-size:10px;letter-spacing:.07em;white-space:normal;overflow:visible}
+  html[data-hatch-size="medium"] .w-label{font-size:10px;letter-spacing:.07em;white-space:nowrap;overflow:hidden}
+  /* Small/watch: the header already carries live/offline, so the status line goes */
+  html[data-hatch-size="small"] #wStatus,
+  html[data-hatch-size="watch"] #wStatus,
+  html[data-hatch-size="watch_round"] #wStatus{display:none}
+</style>
+</head>
+<body>
+<div id="appView">
+<div class="app" id="appRoot">
+
+  <!-- ======= TOP BAR ======= -->
+  <header class="topbar">
+    <div class="clock-wrap">
+      <div class="greeting" id="greeting">Good morning</div>
+      <div class="clock" id="clock">--:--<small></small></div>
+      <div class="dateline" id="dateline">— <span>· Clapham, London</span></div>
+    </div>
+    <div class="top-actions">
+      <div class="chip" id="weatherChip" title="Weather in Clapham from Open-Meteo"><span aria-hidden="true">🌦️</span><span id="weatherChipText">Weather…</span></div>
+      <div class="chip" id="lineChip"><span class="dot" id="lineDot"></span><span id="lineChipText">Northern line…</span></div>
+      <button class="icon-btn" id="wakeBtn" aria-pressed="false" title="Keep screen awake" aria-label="Keep screen awake">☀️</button>
+      <button class="icon-btn" id="dimBtn" aria-pressed="false" title="Night dim — soften the screen" aria-label="Night dim">🌙</button>
+    </div>
+  </header>
+
+  <!-- ======= NAV ======= -->
+  <nav class="nav" aria-label="Dashboard sections">
+    <div class="nav-inner" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-view="home"><span class="ic" aria-hidden="true">⌂</span><span class="lb">Home</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-view="tube"><span class="ic" aria-hidden="true">🚇</span><span class="lb">Tube</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-view="music"><span class="ic" aria-hidden="true">🎵</span><span class="lb">Music</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-view="news"><span class="ic" aria-hidden="true">📰</span><span class="lb">News</span></button>
+    </div>
+  </nav>
+
+  <!-- ======= HOME ======= -->
+  <section class="view active" id="view-home" aria-label="Home overview">
+    <div class="grid grid-home">
+      <div class="grid" style="align-content:start">
+        <!-- Mini tube -->
+        <article class="board board-mini" aria-label="Next trains at Clapham North">
+          <div class="board-head">
+            <div class="stn">● CLAPHAM NORTH <span>— Northern line</span></div>
+            <div class="live-pill" id="livePillHome"><i></i><span>Live · TfL</span></div>
+          </div>
+          <div id="miniDeps"><div class="dep-row"><div class="dep-dest">Loading live trains…<small>Connecting to TfL</small></div><div class="dep-due">—</div></div></div>
+          <div class="board-foot"><span id="miniUpdated">Waiting for first update</span><a href="#" data-goto="tube">Full departures →</a></div>
+        </article>
+
+        <!-- Mini news -->
+        <article class="card">
+          <div class="card-head"><div class="card-title"><span class="bar red"></span> Top stories</div><a class="text-link" href="#" data-goto="news">News page →</a></div>
+          <ul class="headline-list">
+            <li><span>Westminster · Sat 5 Dec</span><a href="https://www.ukfactcheck.com/live/uk-politics-live-latest-news-analysis-and-fact-checks" target="_blank" rel="noopener">Reform mayor Luke Campbell quits party to sit as independent ↗</a></li>
+            <li><span>Markets · Sat 5 Dec</span><a href="https://www.balancednews.net/daily-update" target="_blank" rel="noopener">FTSE 100 breaks through 11,000 for the first time ↗</a></li>
+            <li><span>World · Sat 5 Dec</span><a href="https://www.ukfactcheck.com/live/uk-politics-live-latest-news-analysis-and-fact-checks" target="_blank" rel="noopener">UK and France reject Russia’s purported Burnham–Macron call as fake ↗</a></li>
+          </ul>
+          <p class="small muted" style="margin:0;padding:0 20px 16px">From this morning’s Briefing, Sat 5 Dec 2026 — full stories and sources on the News page.</p>
+        </article>
+      </div>
+
+      <div class="grid" style="align-content:start">
+        <!-- Weather -->
+        <article class="card card-pad" aria-label="Weather">
+          <div class="card-title" style="margin-bottom:14px"><span class="bar" style="background:#E8A33D;border-color:#E8A33D"></span> Clapham weather</div>
+          <div class="weather-big">
+            <div style="font-size:52px;line-height:1" id="wxIcon" aria-hidden="true">🌦️</div>
+            <div><div class="weather-temp" id="wxTemp">—°</div></div>
+            <div><div class="weather-desc" id="wxDesc">Loading…</div><div class="weather-sub" id="wxSub">Fetching live forecast for SW4</div></div>
+          </div>
+          <div class="hours" id="wxHours"></div>
+          <p class="small muted" style="margin:12px 0 0">Live from Open-Meteo · Clapham North (51.465, −0.132) · updates hourly</p>
+        </article>
+
+        <!-- Mini spotify -->
+        <article class="card">
+          <div class="card-head"><div class="card-title"><span class="bar green"></span> Music</div><a class="text-link" href="#" data-goto="music">Music page →</a></div>
+          <div class="card-pad" style="padding-top:14px">
+            <div style="display:flex;gap:14px;align-items:center">
+              <div class="album" style="width:64px;height:64px;border-radius:10px"><span style="font-size:16px">♪</span></div>
+              <div style="min-width:0">
+                <div style="font-weight:800;font-size:17px" id="miniTrack">Spotify not connected yet</div>
+                <div class="muted" style="font-size:14px" id="miniArtist">Open the Music page to link it and see controls</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <a class="btn green" href="https://open.spotify.com" target="_blank" rel="noopener" style="min-height:44px;padding:9px 16px;font-size:14px">Open Spotify ↗</a>
+              <button class="btn secondary" data-goto="music" style="min-height:44px;padding:9px 16px;font-size:14px">Preview controls</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Line status mini -->
+        <article class="card">
+          <div class="card-head"><div class="card-title"><span class="bar red"></span> Tube status</div><a class="text-link" href="#" data-goto="tube">All lines →</a></div>
+          <div class="card-pad" style="padding-top:8px"><div class="lines-list" id="miniLines"><p class="muted" style="margin:8px 0">Loading line status from TfL…</p></div></div>
+        </article>
+      </div>
+    </div>
+
+    <p class="small muted" style="margin:18px 2px 0">Made for the tablet on the wall: leave it on Home and it refreshes itself — trains every 30 seconds, weather hourly. Tap <strong>☀️</strong> above to keep the screen awake, <strong>🌙</strong> to dim it at night.</p>
+  </section>
+
+  <!-- ======= TUBE ======= -->
+  <section class="view" id="view-tube" aria-label="Tube departures">
+    <div class="refresh-row" style="margin-bottom:14px">
+      <h1 style="font-size:26px;margin:0;letter-spacing:-.02em">Clapham North</h1>
+      <span class="chip" style="box-shadow:none">Northern line · Zone 2</span>
+      <span style="flex:1"></span>
+      <span class="small muted" id="tubeUpdated">—</span>
+      <button class="btn secondary" id="refreshBtn" style="min-height:44px;padding:9px 16px;font-size:14px">↻ Refresh now</button>
+    </div>
+
+    <div id="statusBanner" class="status-banner good" style="margin-bottom:16px"><span class="status-ico" aria-hidden="true">✓</span><div><strong>Checking Northern line status…</strong><span id="statusDetail">Live from TfL.</span></div></div>
+
+    <div class="grid grid-2">
+      <article class="board" aria-label="Northbound departures">
+        <div class="board-head"><div class="stn">↑ NORTHBOUND <span>· Platform 1</span></div><div class="live-pill" id="livePillN"><i></i><span>Live</span></div></div>
+        <div id="depsNorth"><div class="dep-row"><div class="dep-dest">Loading…</div><div class="dep-due">—</div></div></div>
+        <div class="board-foot"><span>To Edgware · High Barnet · Mill Hill East</span><span>via Bank / Charing Cross</span></div>
+      </article>
+      <article class="board" aria-label="Southbound departures">
+        <div class="board-head"><div class="stn">↓ SOUTHBOUND <span>· Platform 2</span></div><div class="live-pill" id="livePillS"><i></i><span>Live</span></div></div>
+        <div id="depsSouth"><div class="dep-row"><div class="dep-dest">Loading…</div><div class="dep-due">—</div></div></div>
+        <div class="board-foot"><span>To Morden</span><span>via Bank</span></div>
+      </article>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:16px">
+      <article class="card">
+        <div class="card-head"><div class="card-title"><span class="bar red"></span> All Tube lines</div></div>
+        <div class="card-pad" style="padding-top:8px"><div class="lines-list" id="allLines"><p class="muted" style="margin:8px 0">Loading…</p></div></div>
+      </article>
+      <article class="card card-pad">
+        <div class="card-title" style="margin-bottom:14px"><span class="bar"></span> Station notes</div>
+        <div class="info-grid">
+          <div class="info-box"><b>First &amp; last trains</b><p>Last northbound: Edgware 00:12 · High Barnet 00:20 · Mill Hill East 23:35<br>Last southbound: Morden 00:51</p></div>
+          <div class="info-box"><b>At the station</b><p>Ticket hall · 5 gates · 2 escalators · Help points · WiFi. No step-free access — stairs / escalators only.</p></div>
+          <div class="info-box"><b>Walk instead</b><p>Clapham Common is ~7 min south on Clapham High Street. Stockwell (Victoria line) is ~10 min north.</p></div>
+          <div class="info-box"><b>Source</b><p>Departures &amp; status: TfL Unified API, station 940GZZLUCPN. <a href="https://tfl.gov.uk/tube/stop/940GZZLUCPN/clapham-north-underground-station" target="_blank" rel="noopener">TfL station page ↗</a></p></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======= MUSIC ======= -->
+  <section class="view" id="view-music" aria-label="Music and Spotify">
+    <h1 style="font-size:26px;margin:0 0 6px;letter-spacing:-.02em">Music</h1>
+    <p class="muted" style="margin:0 0 16px;font-size:15.5px;line-height:1.55;max-width:640px">Spotify isn’t linked to this dashboard yet, so nothing here can start playback on its own. The player below is a working preview of the controls — connect Spotify and it becomes the real thing.</p>
+
+    <article class="spot-hero" aria-label="Spotify player preview">
+      <div class="spot-top">
+        <div class="album" aria-hidden="true"><span>♪</span></div>
+        <div class="spot-meta">
+          <div class="spot-kicker">● Preview — not connected</div>
+          <div class="spot-title" id="trackTitle">Morning Focus</div>
+          <div class="spot-artist" id="trackArtist">Dashboard preview playlist</div>
+          <div class="spot-note"><strong>To make this live:</strong> open Spotify on this tablet and sign in, then keep it running in the background — the tablet becomes a Spotify Connect device and play / pause / skip will drive it. Until then, use <em>Open Spotify</em> below.</div>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+      <div class="time-row"><span id="tElapsed">0:00</span><span id="tTotal">3:24</span></div>
+      <div class="controls">
+        <button class="ctl" id="shuffleBtn" aria-label="Shuffle" aria-pressed="false">🔀</button>
+        <button class="ctl" id="prevBtn" aria-label="Previous track">⏮</button>
+        <button class="ctl play" id="playBtn" aria-label="Play or pause preview">▶</button>
+        <button class="ctl" id="nextBtn" aria-label="Next track">⏭</button>
+        <button class="ctl" id="repeatBtn" aria-label="Repeat" aria-pressed="false">🔁</button>
+      </div>
+      <div class="vol-row"><span aria-hidden="true">🔈</span><input type="range" id="volSlider" min="0" max="100" value="65" aria-label="Volume preview"><span aria-hidden="true">🔊</span><span id="volVal">65%</span></div>
+      <div style="padding:0 20px 20px;display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn green" href="https://open.spotify.com" target="_blank" rel="noopener">Open Spotify ↗</a>
+        <a class="btn" href="https://open.spotify.com/search" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Search Spotify ↗</a>
+      </div>
+    </article>
+
+    <article class="card" style="margin-top:16px">
+      <div class="card-head"><div class="card-title"><span class="bar green"></span> Jump back in — opens in Spotify</div></div>
+      <div class="card-pad"><div class="playlists">
+        <a class="pl" href="https://open.spotify.com/search/morning%20coffee%20playlist" target="_blank" rel="noopener"><span class="pl-art" style="background:#7A4A12">☕</span><span><b>Morning coffee</b><span>Easy starts for the kitchen</span></span></a>
+        <a class="pl" href="https://open.spotify.com/search/deep%20focus%20playlist" target="_blank" rel="noopener"><span class="pl-art" style="background:#123F2A">🎧</span><span><b>Deep focus</b><span>Work and reading, no lyrics</span></span></a>
+        <a class="pl" href="https://open.spotify.com/search/evening%20jazz%20playlist" target="_blank" rel="noopener"><span class="pl-art" style="background:#232A4A">🎷</span><span><b>Evening wind-down</b><span>Jazz and low-tempo favourites</span></span></a>
+        <a class="pl" href="https://open.spotify.com/search/radio%204%20podcasts" target="_blank" rel="noopener"><span class="pl-art" style="background:#4A1F2B">🎙️</span><span><b>Podcasts &amp; talk</b><span>News, comedy and catch-up</span></span></a>
+      </div></div>
+    </article>
+  </section>
+
+  <!-- ======= NEWS ======= -->
+  <section class="view" id="view-news" aria-label="News">
+    <div class="masthead">
+      <div class="paper">The Morning Briefing</div>
+      <div class="sub"><span>Saturday 5 December 2026</span><span>London · Clapham</span><span>Snapshot 13:42 GMT</span></div>
+    </div>
+
+    <article class="card" style="margin-top:16px">
+      <div class="lead">
+        <div class="tag">Lead story · Westminster</div>
+        <h2>Reform mayor Luke Campbell quits party to sit as independent</h2>
+        <p>The mayor of Hull and East Yorkshire, Luke Campbell, announced late on Friday that he is leaving Reform UK, saying national politics and “relentless press intrusion” had created obstacles to doing the job he was elected to do. He will sit as an independent.</p>
+        <p>It lands in a tight polling picture: a Find Out Now survey this week put Labour on 24%, the Conservatives on 23% and Reform UK on 22% — a single-point lead, far narrower than earlier in the parliament.</p>
+        <div class="why"><b>Why it matters:</b> a high-profile local defection tests whether Reform’s mayoral wins can survive contact with actually running things — and it gives Labour and the Conservatives a talking point heading into the winter.</div>
+        <p class="src" style="margin-top:14px;font-size:12.5px;color:var(--muted);font-weight:700">Sources: <a href="https://www.ukfactcheck.com/live/uk-politics-live-latest-news-analysis-and-fact-checks" target="_blank" rel="noopener">UK politics live ↗</a> · <a href="https://www.balancednews.net/daily-update" target="_blank" rel="noopener">Balanced UK daily update ↗</a></p>
+      </div>
+    </article>
+
+    <div class="grid grid-2" style="margin-top:16px;align-items:start">
+      <article class="card">
+        <div class="card-head"><div class="card-title"><span class="bar red"></span> World &amp; Westminster</div></div>
+        <div class="story">
+          <div class="tag">World · Ukraine</div>
+          <h3><a href="https://www.ukfactcheck.com/live/uk-politics-live-latest-news-analysis-and-fact-checks" target="_blank" rel="noopener">Streeting backs Poland’s call to protect Nato airspace around Ukraine</a></h3>
+          <p>The Health Secretary backed calls for Nato help protecting neighbours of Ukraine, as the UK defence secretary echoed the push in the latest Ukraine war briefing.</p>
+        </div>
+        <div class="story">
+          <div class="tag">Diplomacy</div>
+          <h3><a href="https://www.ukfactcheck.com/live/uk-politics-live-latest-news-analysis-and-fact-checks" target="_blank" rel="noopener">UK and France say purported Burnham–Macron call transcript is fake</a></h3>
+          <p>London and Paris jointly rejected a transcript Moscow claims shows a Burnham–Macron call, calling it disinformation. Russia has summoned envoys and insists the transcript is genuine.</p>
+        </div>
+        <div class="story">
+          <div class="tag">Westminster</div>
+          <h3><a href="https://www.balancednews.net/daily-update" target="_blank" rel="noopener">Chancellor unlocks £1.2bn miners’ pension pot</a></h3>
+          <p>The Chancellor confirmed a £1.2bn move on miners’ pensions after decades of campaigning — one of the day’s most widely covered domestic stories.</p>
+        </div>
+        <div class="story">
+          <div class="tag">Health</div>
+          <h3><a href="https://www.ukfactcheck.com/live/uk-politics-live-latest-news-analysis-and-fact-checks" target="_blank" rel="noopener">Flu fills 3,834 hospital beds a day in England</a></h3>
+          <p>NHS England figures show flu patients filled an average of 3,834 beds a day in the week ending 29 November — more than double last year — including 139 in critical care.</p>
+        </div>
+      </article>
+
+      <div class="grid" style="align-content:start">
+        <article class="card">
+          <div class="card-head"><div class="card-title"><span class="bar red"></span> Markets &amp; Technology</div></div>
+          <div class="story">
+            <div class="tag">Markets</div>
+            <h3><a href="https://www.balancednews.net/daily-update" target="_blank" rel="noopener">FTSE 100 breaks through 11,000 for the first time</a></h3>
+            <p>London’s FTSE 100 crossed the 11,000-point barrier for the first time — a milestone headline for the day even as Nvidia shares resumed their slide in the US.</p>
+          </div>
+          <div class="story">
+            <div class="tag">Technology</div>
+            <h3><a href="https://www.balancednews.net/daily-update" target="_blank" rel="noopener">Nvidia boss questioned behind closed doors in Washington</a></h3>
+            <p>Nvidia CEO Jensen Huang reportedly answered “I don’t know” more than 100 times in a closed-door US government interview — the day’s most-shared tech story across outlets.</p>
+          </div>
+          <div class="story">
+            <div class="tag">Media</div>
+            <h3><a href="https://www.balancednews.net/daily-update" target="_blank" rel="noopener">BBC chief says future in ‘genuine jeopardy’ as funding decision looms</a></h3>
+            <p>The BBC’s leadership warned its future is in genuine jeopardy as the licence-fee decision reaches its final stages, with a petition backing change passing 1.1 million signatures.</p>
+          </div>
+        </article>
+
+        <article class="card card-pad">
+          <div class="card-title" style="margin-bottom:10px"><span class="bar red"></span> About this page</div>
+          <p style="margin:0;font-size:14.5px;line-height:1.6;color:var(--ink2)">This is this morning’s edition of your <strong>Morning Briefing</strong> — the same stories as the 07:00 email — held as a snapshot from <strong>13:42 today</strong> so the tablet always shows a complete front page. Tomorrow’s email brings the next edition.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <a class="btn secondary" href="https://www.balancednews.net/daily-update" target="_blank" rel="noopener" style="min-height:44px;padding:9px 16px;font-size:14px">Today’s rolling update ↗</a>
+            <a class="btn secondary" href="https://www.ukfactcheck.com/live/uk-politics-live-latest-news-analysis-and-fact-checks" target="_blank" rel="noopener" style="min-height:44px;padding:9px 16px;font-size:14px">Politics live ↗</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<!-- ======= WIDGET ======= -->
+<section id="widgetView" aria-label="Today widget">
+  <div class="widget">
+    <div>
+      <div class="w-label">Clapham North <span id="wDate">· Today</span> <span class="w-live off" id="wLive">· checking</span></div>
+      <div class="w-time" id="wClock">--:--</div>
+    </div>
+    <div class="w-train"><span>↑ Edgware / High Barnet</span><b id="wNorth">— min</b></div>
+    <div class="w-train south"><span>↓ Morden</span><b id="wSouth">— min</b></div>
+    <div class="w-headline-block">
+      <div class="w-label" style="margin-bottom:4px">Top story · Sat 5 Dec</div>
+      <div class="w-head">Reform mayor Luke Campbell quits party to sit as independent</div>
+    </div>
+    <div class="w-label" id="wStatus">Northern line · checking…</div>
+  </div>
+</section>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- Tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function show(name){
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.view===name ? 'true':'false'); });
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('active', v.id==='view-'+name); });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.view); }); });
+  document.querySelectorAll('[data-goto]').forEach(function(el){
+    el.addEventListener('click', function(e){ e.preventDefault(); show(el.dataset.goto); });
+  });
+
+  /* ---------- Clock ---------- */
+  function pad(n){ return (n<10?'0':'')+n; }
+  function tickClock(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    var greet = h<5 ? 'Still up' : h<12 ? 'Good morning' : h<18 ? 'Good afternoon' : 'Good evening';
+    var gc = $('greeting'); if(gc) gc.textContent = greet + ', Will';
+    var clk = $('clock');
+    if(clk) clk.innerHTML = pad(h)+':'+pad(m)+'<small>:'+pad(s)+'</small>';
+    var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var dl = $('dateline');
+    if(dl) dl.innerHTML = days[now.getDay()]+' '+now.getDate()+' '+months[now.getMonth()]+' <span>· Clapham, London</span>';
+    var wc = $('wClock'); if(wc) wc.textContent = pad(h)+':'+pad(m);
+    var wd = $('wDate'); if(wd) wd.textContent = '· '+days[now.getDay()].slice(0,3)+' '+now.getDate()+' '+months[now.getMonth()].slice(0,3);
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---------- Screen: wake lock + dim ---------- */
+  var wakeLock = null;
+  var wakeBtn = $('wakeBtn');
+  if(wakeBtn){
+    wakeBtn.addEventListener('click', function(){
+      var on = wakeBtn.getAttribute('aria-pressed')==='true';
+      if(on){
+        if(wakeLock){ wakeLock.release(); wakeLock=null; }
+        wakeBtn.setAttribute('aria-pressed','false');
+      } else {
+        wakeBtn.setAttribute('aria-pressed','true');
+        if(navigator.wakeLock && navigator.wakeLock.request){
+          navigator.wakeLock.request('screen').then(function(l){ wakeLock=l; }).catch(function(){});
+        }
+      }
+    });
+  }
+  var dimBtn = $('dimBtn');
+  if(dimBtn){
+    dimBtn.addEventListener('click', function(){
+      var on = dimBtn.getAttribute('aria-pressed')==='true';
+      dimBtn.setAttribute('aria-pressed', on?'false':'true');
+      document.body.classList.toggle('dim-on', !on);
+    });
+  }
+
+  /* ---------- TfL ---------- */
+  var NAPTAN = '940GZZLUCPN';
+  var lastLive = false;
+  // Typical pattern used ONLY if the live feed cannot be reached; always labelled as such.
+  function fallbackDeps(){
+    var now = Date.now();
+    function mk(dest, mins, loc){ return {destinationName:dest, timeToStation:mins*60, currentLocation:loc, expectedArrival:new Date(now+mins*60000).toISOString(), _mins:mins}; }
+    return {
+      north:[mk('Edgware via Bank',2,'Approaching Clapham Common'), mk('High Barnet via Bank',6,'At Stockwell'), mk('Mill Hill East via Bank',11,'At Kennington'), mk('Edgware via Bank',15,'At Elephant & Castle')],
+      south:[mk('Morden via Bank',1,'Between Stockwell and Clapham North'), mk('Morden via Bank',4,'Approaching Stockwell'), mk('Morden via Bank',8,'At Kennington'), mk('Morden via Bank',13,'At London Bridge')]
+    };
+  }
+  function fmtDue(a){
+    var secs = (typeof a.timeToStation==='number') ? a.timeToStation : Math.max(0, Math.round((new Date(a.expectedArrival)-Date.now())/1000));
+    var mins = Math.round(secs/60);
+    if(secs<=45) return {t:'Due', cls:'due'};
+    if(mins<=1) return {t:'1 min', cls:'due'};
+    return {t:mins+' min', cls:''};
+  }
+  function cleanDest(d){
+    if(!d) return '—';
+    return d.replace(/ Underground Station/g,'').replace(/ via CX/g,' via Charing Cross');
+  }
+  function depRow(a){
+    var due = fmtDue(a);
+    var loc = a.currentLocation ? String(a.currentLocation).replace(/^At /,'At ').replace(/^Between /,'Between ') : '';
+    return '<div class="dep-row"><div class="dep-dest">'+cleanDest(a.destinationName)+'<small>'+ (loc||'&nbsp;') +'</small></div><div class="dep-due '+due.cls+'">'+due.t+'<small>'+ (due.t==='Due'?'arriving':'expected') +'</small></div></div>';
+  }
+  function renderDeps(north, south, live){
+    var nHtml = north.length ? north.slice(0,5).map(depRow).join('') : '<div class="dep-row"><div class="dep-dest">No trains shown<small>Check TfL for service updates</small></div><div class="dep-due">—</div></div>';
+    var sHtml = south.length ? south.slice(0,5).map(depRow).join('') : '<div class="dep-row"><div class="dep-dest">No trains shown<small>Check TfL for service updates</small></div><div class="dep-due">—</div></div>';
+    var dn=$('depsNorth'), ds=$('depsSouth');
+    if(dn) dn.innerHTML=nHtml; if(ds) ds.innerHTML=sHtml;
+    var mini=$('miniDeps');
+    if(mini){
+      var picks=[];
+      if(north[0]) picks.push(north[0]); if(south[0]) picks.push(south[0]);
+      if(north[1]) picks.push(north[1]); if(south[1]) picks.push(south[1]);
+      mini.innerHTML = picks.length ? picks.slice(0,4).map(depRow).join('') : nHtml;
+    }
+    var stamp = 'Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) + (live?' · Live TfL':' · Typical pattern — live feed unreachable');
+    var mu=$('miniUpdated'); if(mu) mu.textContent=stamp;
+    var tu=$('tubeUpdated'); if(tu) tu.textContent=stamp+' · auto-refresh 30s';
+    ['livePillHome','livePillN','livePillS'].forEach(function(id){
+      var p=$(id); if(!p) return;
+      p.classList.toggle('off', !live);
+      var sp=p.querySelector('span'); if(sp) sp.textContent = live ? (id==='livePillHome'?'Live · TfL':'Live') : 'Offline pattern';
+    });
+    var wn=$('wNorth'), ws=$('wSouth');
+    if(wn && north[0]) wn.textContent = fmtDue(north[0]).t;
+    if(ws && south[0]) ws.textContent = fmtDue(south[0]).t;
+    var wl=$('wLive');
+    if(wl){ wl.textContent = live ? '· Live' : '· Offline — expected'; wl.className='w-live '+(live?'on':'off'); }
+  }
+  function fetchArrivals(){
+    var url='https://api.tfl.gov.uk/StopPoint/'+NAPTAN+'/Arrivals';
+    fetch(url).then(function(r){ if(!r.ok) throw new Error('TfL '+r.status); return r.json(); }).then(function(data){
+      var north=[], south=[];
+      (data||[]).forEach(function(a){
+        var plat=(a.platformName||'')+' '+(a.direction||'');
+        if(/north/i.test(plat) || a.platformName==='Platform 1') north.push(a);
+        else if(/south/i.test(plat) || a.platformName==='Platform 2') south.push(a);
+        else if(/Morden/i.test(a.destinationName||'')) south.push(a); else north.push(a);
+      });
+      north.sort(function(x,y){return x.timeToStation-y.timeToStation;});
+      south.sort(function(x,y){return x.timeToStation-y.timeToStation;});
+      lastLive=true; renderDeps(north, south, true);
+    }).catch(function(){
+      lastLive=false; var f=fallbackDeps(); renderDeps(f.north, f.south, false);
+    });
+  }
+
+  var LINE_COLORS={northern:'#000000',victoria:'#0098D4',central:'#E32017',piccadilly:'#003688',jubilee:'#A0A5A9',bakerloo:'#B36305',circle:'#FFD300',district:'#00782A',hammersmith:'#F3A9BB','metropolitan':'#9B0056',waterloo:'#95CDBA',elizabeth:'#6950A1',dlr:'#00A4A7','london-overground':'#EE7C0E',tram:'#84B817'};
+  function renderLines(lines, el, limit){
+    if(!el) return;
+    var html='';
+    (lines||[]).slice(0, limit||99).forEach(function(l){
+      var st=(l.lineStatuses&&l.lineStatuses[0])||{};
+      var desc=st.statusSeverityDescription||'—';
+      var good=/Good Service/i.test(desc);
+      var col=LINE_COLORS[l.id]||'#444';
+      var darkText = (l.id==='circle'||l.id==='waterloo'||l.id==='hammersmith');
+      html+='<div class="line-row"><span class="line-badge" style="background:'+col+';color:'+(darkText?'#111':'#fff')+'">'+l.name+'</span><span class="line-status '+(good?'good':'')+'">'+desc+'</span></div>';
+    });
+    el.innerHTML = html || '<p class="muted" style="margin:8px 0">Status unavailable right now.</p>';
+  }
+  function fetchLines(){
+    fetch('https://api.tfl.gov.uk/Line/Mode/tube/Status').then(function(r){ if(!r.ok) throw new Error(); return r.json(); }).then(function(lines){
+      renderLines(lines, $('allLines'));
+      var priority=['northern','victoria','central','piccadilly','jubilee'];
+      var mini=priority.map(function(id){ return lines.filter(function(l){return l.id===id;})[0]; }).filter(Boolean);
+      renderLines(mini, $('miniLines'));
+      var north=lines.filter(function(l){return l.id==='northern';})[0];
+      if(north){
+        var st=(north.lineStatuses&&north.lineStatuses[0])||{};
+        var desc=st.statusSeverityDescription||'Status unknown';
+        var good=/Good Service/i.test(desc);
+        var chipT=$('lineChipText'); if(chipT) chipT.textContent='Northern: '+desc;
+        var dot=$('lineDot'); if(dot) dot.classList.toggle('warn', !good);
+        var banner=$('statusBanner');
+        if(banner){
+          banner.className='status-banner '+(good?'good':'warn');
+          banner.querySelector('strong').textContent = good ? 'Northern line: Good service' : 'Northern line: '+desc;
+          $('statusDetail').textContent = st.reason ? st.reason : 'Live from TfL · Clapham North, Zone 2.';
+          banner.querySelector('.status-ico').textContent = good?'✓':'⚠';
+        }
+        var wst=$('wStatus'); if(wst) wst.textContent='Northern line · '+desc;
+      }
+    }).catch(function(){
+      var off='<p class="muted" style="margin:8px 0">Line status unavailable — check TfL before you travel.</p>';
+      var a=$('allLines'), m=$('miniLines'); if(a) a.innerHTML=off; if(m) m.innerHTML=off;
+      var chipT=$('lineChipText'); if(chipT) chipT.textContent='Northern line · status unavailable';
+      var banner=$('statusBanner');
+      if(banner){
+        banner.className='status-banner warn';
+        banner.querySelector('strong').textContent='Northern line: status unavailable';
+        $('statusDetail').textContent='Couldn’t reach TfL just now — departures below show the typical pattern. Check TfL before you travel.';
+        banner.querySelector('.status-ico').textContent='⚠';
+      }
+      var wst=$('wStatus'); if(wst) wst.textContent='Northern line · status unavailable';
+    });
+  }
+  fetchArrivals(); fetchLines();
+  setInterval(function(){ if(!document.hidden){ fetchArrivals(); } }, 30000);
+  setInterval(function(){ if(!document.hidden){ fetchLines(); } }, 120000);
+  var rb=$('refreshBtn'); if(rb) rb.addEventListener('click', function(){ fetchArrivals(); fetchLines(); });
+
+  /* ---------- Weather (Open-Meteo, Clapham) ---------- */
+  var WX={0:['Clear','☀️'],1:['Mostly clear','🌤️'],2:['Partly cloudy','⛅'],3:['Overcast','☁️'],45:['Foggy','🌫️'],48:['Foggy','🌫️'],51:['Light drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Drizzle','🌦️'],61:['Light rain','🌧️'],63:['Rain','🌧️'],65:['Heavy rain','🌧️'],71:['Light snow','🌨️'],73:['Snow','🌨️'],75:['Heavy snow','❄️'],80:['Showers','🌦️'],81:['Showers','🌧️'],82:['Heavy showers','⛈️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm','⛈️'],99:['Thunderstorm','⛈️']};
+  function wxFor(code){ return WX[code]||['—','🌦️']; }
+  function fetchWeather(){
+    var url='https://api.open-meteo.com/v1/forecast?latitude=51.465&longitude=-0.132&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&forecast_days=1&timezone=Europe%2FLondon';
+    fetch(url).then(function(r){ if(!r.ok) throw new Error(); return r.json(); }).then(function(d){
+      var cur=d.current||{}; var info=wxFor(cur.weather_code);
+      $('wxIcon').textContent=info[1];
+      $('wxTemp').textContent=Math.round(cur.temperature_2m)+'°';
+      $('wxDesc').textContent=info[0];
+      $('wxSub').textContent='Feels like London today · wind '+Math.round(cur.wind_speed_10m||0)+' km/h';
+      $('weatherChipText').textContent='Clapham '+Math.round(cur.temperature_2m)+'° · '+info[0];
+      var hh=$('wxHours');
+      if(hh && d.hourly){
+        var hr=new Date().getHours(); var out='';
+        [0,3,6,9].forEach(function(off){
+          var i=Math.min(hr+off, d.hourly.time.length-1);
+          var t=new Date(d.hourly.time[i]);
+          out+='<div class="hour"><span>'+pad(t.getHours())+':00</span><b>'+Math.round(d.hourly.temperature_2m[i])+'° '+wxFor(d.hourly.weather_code[i])[1]+'</b><span>'+wxFor(d.hourly.weather_code[i])[0]+'</span></div>';
+        });
+        hh.innerHTML=out;
+      }
+    }).catch(function(){
+      var wt=$('wxTemp'); if(wt) wt.textContent='';
+      $('wxDesc').textContent='Weather unavailable';
+      $('wxSub').textContent='Couldn’t reach the forecast — try again shortly.';
+      $('weatherChipText').textContent='Weather unavailable';
+    });
+  }
+  fetchWeather(); setInterval(fetchWeather, 3600000);
+
+  /* ---------- Spotify preview player (local demo only) ---------- */
+  var tracks=[
+    {title:'Morning Focus', artist:'Dashboard preview playlist', dur:204},
+    {title:'Kitchen Jazz', artist:'Dashboard preview playlist', dur:187},
+    {title:'Evening Wind-Down', artist:'Dashboard preview playlist', dur:231}
+  ];
+  var ti=0, playing=false, elapsed=0, timer=null;
+  function fmtT(s){ return Math.floor(s/60)+':'+pad(s%60); }
+  function paintTrack(){
+    var t=tracks[ti];
+    $('trackTitle').textContent=t.title;
+    $('trackArtist').textContent=t.artist;
+    $('tTotal').textContent=fmtT(t.dur);
+    $('tElapsed').textContent=fmtT(elapsed);
+    $('progBar').style.width=(t.dur? (elapsed/t.dur*100):0)+'%';
+    $('playBtn').textContent= playing ? '⏸' : '▶';
+    var mt=$('miniTrack'), ma=$('miniArtist');
+    if(mt && playing){ mt.textContent=t.title+' (preview)'; ma.textContent=t.artist+' · connect Spotify for real playback'; }
+  }
+  function step(){
+    elapsed++;
+    if(elapsed>=tracks[ti].dur){ ti=(ti+1)%tracks.length; elapsed=0; }
+    paintTrack();
+  }
+  $('playBtn').addEventListener('click', function(){
+    playing=!playing;
+    if(playing){ timer=setInterval(step,1000); } else { clearInterval(timer); }
+    paintTrack();
+  });
+  $('nextBtn').addEventListener('click', function(){ ti=(ti+1)%tracks.length; elapsed=0; paintTrack(); });
+  $('prevBtn').addEventListener('click', function(){ ti=(ti-1+tracks.length)%tracks.length; elapsed=0; paintTrack(); });
+  ['shuffleBtn','repeatBtn'].forEach(function(id){
+    var b=$(id); if(b) b.addEventListener('click', function(){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true'?'false':'true'); b.style.borderColor = b.getAttribute('aria-pressed')==='true' ? '#1DB954' : ''; });
+  });
+  var vol=$('volSlider');
+  if(vol) vol.addEventListener('input', function(){ $('volVal').textContent=vol.value+'%'; });
+  paintTrack();
+})();
+</script>
+</body>
+</html>

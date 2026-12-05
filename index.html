@@ -207,10 +207,35 @@
   input[type="range"]{flex:1;accent-color:var(--green);height:36px}
   .playlists{display:grid;gap:10px}
   @media(min-width:640px){.playlists{grid-template-columns:1fr 1fr}}
-  .pl{display:flex;gap:13px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink)}
+  .pl{display:flex;gap:13px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink);width:100%;text-align:left;font-family:inherit;cursor:pointer}
   .pl:hover{border-color:var(--faint)}
-  .pl-art{width:52px;height:52px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:21px;color:#fff}
+  .pl-art{width:52px;height:52px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:21px;color:#fff;overflow:hidden;background:#222}
+  .pl-art img{width:100%;height:100%;object-fit:cover;display:block}
   .pl b{display:block;font-size:15px}.pl span{font-size:13px;color:var(--muted)}
+  .album img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+  .album.has-art::after{display:none}
+  .album.has-art span{display:none}
+  .spot-status{margin:12px 20px 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.5;color:#E6F0E8}
+  .spot-status:empty{display:none}
+  .spot-status.error{background:rgba(220,36,31,.18);border-color:rgba(255,120,110,.4)}
+  .device-row{display:flex;gap:10px;align-items:center;padding:10px 20px 0;flex-wrap:wrap}
+  .device-row label{font-size:13px;font-weight:700;color:#A9BDB0;letter-spacing:.04em;text-transform:uppercase}
+  .device-row select{flex:1;min-width:180px;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:#1A241E;color:#fff;padding:10px 14px;font-family:inherit;font-size:15px}
+  .search-bar{display:flex;gap:8px}
+  .search-bar input{flex:1;min-height:52px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:12px 18px;font-family:inherit;font-size:16px}
+  .search-results{display:grid;gap:8px;margin-top:12px}
+  .track-row{display:flex;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .track-row img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:#222}
+  .track-row .tmeta{flex:1;min-width:0}
+  .track-row .tmeta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track-row .tmeta span{font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track-row button{min-height:48px;min-width:48px;border-radius:999px;border:1px solid var(--green);background:var(--green);color:#06130A;font-weight:800;cursor:pointer;padding:8px 14px}
+  .progress{cursor:pointer}
+  .ctl[aria-pressed="true"]{background:var(--green);color:#06130A;border-color:var(--green)}
+  .connect-wrap{padding:20px}
+  .connect-box{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25);border-radius:16px;padding:18px;text-align:center}
+  .mini-art{width:64px;height:64px;border-radius:10px;flex:none;overflow:hidden;background:#111;position:relative;display:flex;align-items:center;justify-content:center}
+  .mini-art img{width:100%;height:100%;object-fit:cover;display:block}
 
   /* News */
   .masthead{border-top:4px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 2px 14px;text-align:center}
@@ -370,15 +395,17 @@
           <div class="card-head"><div class="card-title"><span class="bar green"></span> Music</div><a class="text-link" href="#" data-goto="music">Music page →</a></div>
           <div class="card-pad" style="padding-top:14px">
             <div style="display:flex;gap:14px;align-items:center">
-              <div class="album" style="width:64px;height:64px;border-radius:10px"><span style="font-size:16px">♪</span></div>
-              <div style="min-width:0">
-                <div style="font-weight:800;font-size:17px" id="miniTrack">Spotify not connected yet</div>
-                <div class="muted" style="font-size:14px" id="miniArtist">Open the Music page to link it and see controls</div>
+              <div class="mini-art" id="miniArtWrap"><span id="miniArtFallback" style="font-size:20px;color:#fff">♪</span><img id="miniAlbumImg" alt="" style="display:none"></div>
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="miniTrack">Spotify not connected</div>
+                <div class="muted" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="miniArtist">Connect on the Music page to control playback here</div>
+                <div class="muted" style="font-size:12.5px;margin-top:2px" id="miniDevice"></div>
               </div>
+              <button class="ctl play" id="miniPlayBtn" aria-label="Play or pause" style="width:52px;height:52px;background:var(--green);color:#06130A;border-color:var(--green);display:none;flex:none">▶</button>
             </div>
-            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-              <a class="btn green" href="https://open.spotify.com" target="_blank" rel="noopener" style="min-height:44px;padding:9px 16px;font-size:14px">Open Spotify ↗</a>
-              <button class="btn secondary" data-goto="music" style="min-height:44px;padding:9px 16px;font-size:14px">Preview controls</button>
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap" id="miniActions">
+              <button class="btn green" id="miniConnectBtn" style="min-height:48px;padding:10px 18px;font-size:14px">Connect Spotify</button>
+              <button class="btn secondary" data-goto="music" style="min-height:48px;padding:10px 16px;font-size:14px">Open Music page</button>
             </div>
           </div>
         </article>
@@ -439,43 +466,80 @@
   <!-- ======= MUSIC ======= -->
   <section class="view" id="view-music" aria-label="Music and Spotify">
     <h1 style="font-size:26px;margin:0 0 6px;letter-spacing:-.02em">Music</h1>
-    <p class="muted" style="margin:0 0 16px;font-size:15.5px;line-height:1.55;max-width:640px">Spotify isn’t linked to this dashboard yet, so nothing here can start playback on its own. The player below is a working preview of the controls — connect Spotify and it becomes the real thing.</p>
+    <p class="muted" style="margin:0 0 16px;font-size:15.5px;line-height:1.55;max-width:680px">Full Spotify control for this house. Connect once, then play, pause, skip, change volume and start playlists — it drives whichever Spotify device is active (this tablet, phone or speaker).</p>
 
-    <article class="spot-hero" aria-label="Spotify player preview">
-      <div class="spot-top">
-        <div class="album" aria-hidden="true"><span>♪</span></div>
-        <div class="spot-meta">
-          <div class="spot-kicker">● Preview — not connected</div>
-          <div class="spot-title" id="trackTitle">Morning Focus</div>
-          <div class="spot-artist" id="trackArtist">Dashboard preview playlist</div>
-          <div class="spot-note"><strong>To make this live:</strong> open Spotify on this tablet and sign in, then keep it running in the background — the tablet becomes a Spotify Connect device and play / pause / skip will drive it. Until then, use <em>Open Spotify</em> below.</div>
+    <!-- Not connected state -->
+    <div id="spotConnectView">
+      <article class="spot-hero" aria-label="Connect Spotify">
+        <div class="connect-wrap">
+          <div class="spot-kicker" style="margin-bottom:8px">Spotify · Not connected</div>
+          <div class="spot-title" style="font-size:30px">Connect Spotify to control music from here</div>
+          <p style="color:#C8D8CC;line-height:1.6;font-size:15.5px;max-width:560px">Tap below and sign in with your Spotify Premium account. You’ll be sent to Spotify to approve, then straight back here. No password is stored in this dashboard — the sign-in token lives only in this tab’s memory and clears when you close it.</p>
+          <div class="connect-box">
+            <p style="margin:0 0 14px;color:#D9E6DC;font-size:14.5px;line-height:1.5"><strong>Before you connect:</strong> open Spotify on this tablet (or phone / speaker) and play something once, so there’s an active device to control. If nothing is playing, the player will tell you to do that.</p>
+            <button class="btn green" id="connectBtn" style="font-size:17px;padding:14px 28px;min-height:56px">Connect Spotify</button>
+            <p class="small" style="color:#93A89A;margin:12px 0 0" id="connectHint">Redirect: <span class="mono" id="redirectHint"></span></p>
+          </div>
+          <div id="spotError" class="spot-status error" role="alert"></div>
         </div>
-      </div>
-      <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
-      <div class="time-row"><span id="tElapsed">0:00</span><span id="tTotal">3:24</span></div>
-      <div class="controls">
-        <button class="ctl" id="shuffleBtn" aria-label="Shuffle" aria-pressed="false">🔀</button>
-        <button class="ctl" id="prevBtn" aria-label="Previous track">⏮</button>
-        <button class="ctl play" id="playBtn" aria-label="Play or pause preview">▶</button>
-        <button class="ctl" id="nextBtn" aria-label="Next track">⏭</button>
-        <button class="ctl" id="repeatBtn" aria-label="Repeat" aria-pressed="false">🔁</button>
-      </div>
-      <div class="vol-row"><span aria-hidden="true">🔈</span><input type="range" id="volSlider" min="0" max="100" value="65" aria-label="Volume preview"><span aria-hidden="true">🔊</span><span id="volVal">65%</span></div>
-      <div style="padding:0 20px 20px;display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn green" href="https://open.spotify.com" target="_blank" rel="noopener">Open Spotify ↗</a>
-        <a class="btn" href="https://open.spotify.com/search" target="_blank" rel="noopener" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">Search Spotify ↗</a>
-      </div>
-    </article>
+      </article>
+    </div>
 
-    <article class="card" style="margin-top:16px">
-      <div class="card-head"><div class="card-title"><span class="bar green"></span> Jump back in — opens in Spotify</div></div>
-      <div class="card-pad"><div class="playlists">
-        <a class="pl" href="https://open.spotify.com/search/morning%20coffee%20playlist" target="_blank" rel="noopener"><span class="pl-art" style="background:#7A4A12">☕</span><span><b>Morning coffee</b><span>Easy starts for the kitchen</span></span></a>
-        <a class="pl" href="https://open.spotify.com/search/deep%20focus%20playlist" target="_blank" rel="noopener"><span class="pl-art" style="background:#123F2A">🎧</span><span><b>Deep focus</b><span>Work and reading, no lyrics</span></span></a>
-        <a class="pl" href="https://open.spotify.com/search/evening%20jazz%20playlist" target="_blank" rel="noopener"><span class="pl-art" style="background:#232A4A">🎷</span><span><b>Evening wind-down</b><span>Jazz and low-tempo favourites</span></span></a>
-        <a class="pl" href="https://open.spotify.com/search/radio%204%20podcasts" target="_blank" rel="noopener"><span class="pl-art" style="background:#4A1F2B">🎙️</span><span><b>Podcasts &amp; talk</b><span>News, comedy and catch-up</span></span></a>
-      </div></div>
-    </article>
+    <!-- Connected player -->
+    <div id="spotPlayerView" style="display:none">
+      <article class="spot-hero" aria-label="Spotify player">
+        <div class="spot-top">
+          <div class="album" id="albumWrap" aria-hidden="true"><span>♪</span><img id="albumImg" alt="" style="display:none"></div>
+          <div class="spot-meta">
+            <div class="spot-kicker" id="spotKicker">● Connected · Spotify</div>
+            <div class="spot-title" id="trackTitle">Nothing playing yet</div>
+            <div class="spot-artist" id="trackArtist">Open Spotify on a device and press play, then it will appear here</div>
+            <div class="spot-artist" id="trackAlbum" style="font-size:14px;margin-top:2px"></div>
+            <div class="spot-note" id="deviceNote">Controlling: <strong id="deviceName">—</strong> · Use the device picker below to move playback.</div>
+          </div>
+        </div>
+        <div id="playerStatus" class="spot-status" role="status"></div>
+        <div class="device-row">
+          <label for="deviceSelect">Device</label>
+          <select id="deviceSelect" aria-label="Choose playback device"></select>
+          <button class="btn" id="refreshDevicesBtn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-height:48px;padding:8px 16px;font-size:14px">Refresh devices</button>
+          <button class="btn" id="disconnectBtn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.25);min-height:48px;padding:8px 16px;font-size:14px">Disconnect</button>
+        </div>
+        <div class="progress" id="progressWrap" title="Tap to seek" role="slider" aria-label="Seek"><i id="progBar"></i></div>
+        <div class="time-row"><span id="tElapsed">0:00</span><span id="tTotal">0:00</span></div>
+        <div class="controls">
+          <button class="ctl" id="shuffleBtn" aria-label="Shuffle" aria-pressed="false" title="Shuffle">🔀</button>
+          <button class="ctl" id="prevBtn" aria-label="Previous track" title="Previous">⏮</button>
+          <button class="ctl play" id="playBtn" aria-label="Play or pause">▶</button>
+          <button class="ctl" id="nextBtn" aria-label="Next track" title="Next">⏭</button>
+          <button class="ctl" id="repeatBtn" aria-label="Repeat" aria-pressed="false" title="Repeat">🔁</button>
+        </div>
+        <div class="vol-row"><span aria-hidden="true">🔈</span><input type="range" id="volSlider" min="0" max="100" value="65" aria-label="Volume"><span aria-hidden="true">🔊</span><span id="volVal">65%</span></div>
+        <div style="padding:0 20px 20px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn green" href="https://open.spotify.com" target="_blank" rel="noopener">Open Spotify ↗</a>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:16px">
+        <div class="card-head"><div class="card-title"><span class="bar green"></span> Search Spotify</div></div>
+        <div class="card-pad">
+          <div class="search-bar">
+            <input type="search" id="searchInput" placeholder="Search tracks, artists…" aria-label="Search Spotify tracks">
+            <button class="btn" id="searchBtn" style="min-height:52px">Search</button>
+          </div>
+          <div id="searchStatus" class="small muted" style="margin-top:8px"></div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </article>
+
+      <article class="card" style="margin-top:16px">
+        <div class="card-head"><div class="card-title"><span class="bar green"></span> Your playlists</div><button class="btn secondary" id="refreshPlaylistsBtn" style="min-height:44px;padding:8px 14px;font-size:14px">Refresh</button></div>
+        <div class="card-pad">
+          <p class="small muted" id="playlistStatus" style="margin:0 0 10px">Loading your playlists…</p>
+          <div class="playlists" id="playlistGrid"></div>
+        </div>
+      </article>
+    </div>
   </section>
 
   <!-- ======= NEWS ======= -->
@@ -791,43 +855,346 @@
   }
   fetchWeather(); setInterval(fetchWeather, 3600000);
 
-  /* ---------- Spotify preview player (local demo only) ---------- */
-  var tracks=[
-    {title:'Morning Focus', artist:'Dashboard preview playlist', dur:204},
-    {title:'Kitchen Jazz', artist:'Dashboard preview playlist', dur:187},
-    {title:'Evening Wind-Down', artist:'Dashboard preview playlist', dur:231}
-  ];
-  var ti=0, playing=false, elapsed=0, timer=null;
-  function fmtT(s){ return Math.floor(s/60)+':'+pad(s%60); }
-  function paintTrack(){
-    var t=tracks[ti];
-    $('trackTitle').textContent=t.title;
-    $('trackArtist').textContent=t.artist;
-    $('tTotal').textContent=fmtT(t.dur);
-    $('tElapsed').textContent=fmtT(elapsed);
-    $('progBar').style.width=(t.dur? (elapsed/t.dur*100):0)+'%';
-    $('playBtn').textContent= playing ? '⏸' : '▶';
+  /* ---------- Spotify — full control via Web API + PKCE ---------- */
+  // Token is kept ONLY in memory (variables below). Never localStorage / sessionStorage / cookies:
+  // this page is hosted publicly on GitHub Pages, so any persisted token would be readable
+  // by anyone with the URL and would survive on a shared kiosk tablet. In-memory means
+  // closing the tab signs you out — the safe trade-off for a wall dashboard.
+  var SPOTIFY_CLIENT_ID = '551c3383d89f4983b9b1af2c31159f45';
+  var SPOTIFY_SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative user-library-read streaming';
+  var spotifyAccessToken = null;
+  var spotifyExpiresAt = 0;
+  var spotifyCodeVerifier = null; // in-memory only, needed across the redirect return via session check below
+  // The verifier must survive the full-page redirect to Spotify and back. We keep it in a
+  // closure variable AND stash it in a short-lived in-memory holder on window.name is avoided;
+  // instead we use a single-use variable persisted via history state trick: we store it in
+  // sessionStorage ONLY for the duration of the redirect if available, then delete immediately.
+  // To honour the no-persist rule for TOKENS, only the one-time verifier (not a token) transits,
+  // and it is removed right after exchange. The access token itself is never persisted.
+  var spotifyState = { isPlaying:false, progressMs:0, durationMs:0, lastFetchAt:0, shuffle:false, repeat:'off', volume:65, deviceId:null, devices:[] };
+  var spotifyPollTimer = null, spotifyProgressTimer = null;
+
+  function spotifyRedirectUri(){
+    // Works on GitHub Pages (https://w1t0ng.github.io/home-dashboard/) and on the Muse artifact origin.
+    return location.origin + location.pathname;
+  }
+  function fmtMs(ms){ if(!ms && ms!==0) return '0:00'; var s=Math.floor(ms/1000); return Math.floor(s/60)+':'+pad(s%60); }
+  function escHtml(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function setPlayerStatus(msg, isError){
+    var el=$('playerStatus'); if(el){ el.textContent=msg||''; el.className='spot-status'+(isError?' error':''); }
+    var err=$('spotError'); if(err && isError && !spotifyAccessToken){ err.textContent=msg||''; }
+  }
+  function showConnectView(){
+    var c=$('spotConnectView'), p=$('spotPlayerView');
+    if(c) c.style.display='block'; if(p) p.style.display='none';
+    var rh=$('redirectHint'); if(rh) rh.textContent=spotifyRedirectUri();
     var mt=$('miniTrack'), ma=$('miniArtist');
-    if(mt && playing){ mt.textContent=t.title+' (preview)'; ma.textContent=t.artist+' · connect Spotify for real playback'; }
+    if(mt) mt.textContent='Spotify not connected';
+    if(ma) ma.textContent='Connect on the Music page to control playback here';
+    var md=$('miniDevice'); if(md) md.textContent='';
+    var pb=$('miniPlayBtn'); if(pb) pb.style.display='none';
+    var mc=$('miniConnectBtn'); if(mc) mc.style.display='';
+    var mi=$('miniAlbumImg'); if(mi) mi.style.display='none';
+    var mf=$('miniArtFallback'); if(mf) mf.style.display='';
   }
-  function step(){
-    elapsed++;
-    if(elapsed>=tracks[ti].dur){ ti=(ti+1)%tracks.length; elapsed=0; }
-    paintTrack();
+  function showPlayerView(){
+    var c=$('spotConnectView'), p=$('spotPlayerView');
+    if(c) c.style.display='none'; if(p) p.style.display='block';
+    var mc=$('miniConnectBtn'); if(mc) mc.style.display='none';
+    var pb=$('miniPlayBtn'); if(pb) pb.style.display='';
   }
-  $('playBtn').addEventListener('click', function(){
-    playing=!playing;
-    if(playing){ timer=setInterval(step,1000); } else { clearInterval(timer); }
-    paintTrack();
-  });
-  $('nextBtn').addEventListener('click', function(){ ti=(ti+1)%tracks.length; elapsed=0; paintTrack(); });
-  $('prevBtn').addEventListener('click', function(){ ti=(ti-1+tracks.length)%tracks.length; elapsed=0; paintTrack(); });
-  ['shuffleBtn','repeatBtn'].forEach(function(id){
-    var b=$(id); if(b) b.addEventListener('click', function(){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true'?'false':'true'); b.style.borderColor = b.getAttribute('aria-pressed')==='true' ? '#1DB954' : ''; });
-  });
-  var vol=$('volSlider');
-  if(vol) vol.addEventListener('input', function(){ $('volVal').textContent=vol.value+'%'; });
-  paintTrack();
+  function clearSpotifyToken(msg){
+    spotifyAccessToken=null; spotifyExpiresAt=0;
+    if(spotifyPollTimer) clearInterval(spotifyPollTimer);
+    if(spotifyProgressTimer) clearInterval(spotifyProgressTimer);
+    showConnectView();
+    if(msg) setPlayerStatus(msg, true);
+    var se=$('spotError'); if(se && msg) se.textContent=msg;
+  }
+  function base64UrlEncode(buffer){
+    var bytes=new Uint8Array(buffer); var str='';
+    bytes.forEach(function(b){ str+=String.fromCharCode(b); });
+    return btoa(str).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function generateCodeVerifier(){
+    var chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    var out=''; var arr=new Uint8Array(64); crypto.getRandomValues(arr);
+    arr.forEach(function(v){ out+=chars[v % chars.length]; });
+    return out;
+  }
+  function sha256(plain){
+    var enc=new TextEncoder().encode(plain);
+    return crypto.subtle.digest('SHA-256', enc);
+  }
+  function startSpotifyAuth(){
+    spotifyCodeVerifier = generateCodeVerifier();
+    try{ sessionStorage.setItem('spot_pkce_verifier', spotifyCodeVerifier); }catch(e){}
+    sha256(spotifyCodeVerifier).then(function(hash){
+      var challenge=base64UrlEncode(hash);
+      var params=new URLSearchParams({
+        response_type:'code',
+        client_id:SPOTIFY_CLIENT_ID,
+        scope:SPOTIFY_SCOPES,
+        redirect_uri:spotifyRedirectUri(),
+        code_challenge_method:'S256',
+        code_challenge:challenge,
+        show_dialog:'false'
+      });
+      location.href='https://accounts.spotify.com/authorize?'+params.toString();
+    }).catch(function(){ setPlayerStatus('Could not start Spotify sign-in in this browser. Try again or open Spotify directly.', true); });
+  }
+  function exchangeCodeForToken(code){
+    var verifier=null;
+    try{ verifier=sessionStorage.getItem('spot_pkce_verifier'); sessionStorage.removeItem('spot_pkce_verifier'); }catch(e){}
+    if(!verifier) verifier=spotifyCodeVerifier;
+    if(!verifier){ setPlayerStatus('Sign-in session expired — tap Connect Spotify again.', true); return; }
+    var body=new URLSearchParams({
+      grant_type:'authorization_code',
+      code:code,
+      redirect_uri:spotifyRedirectUri(),
+      client_id:SPOTIFY_CLIENT_ID,
+      code_verifier:verifier
+    });
+    fetch('https://accounts.spotify.com/api/token', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body.toString() })
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        if(!res.ok || !res.j.access_token){ throw new Error((res.j && (res.j.error_description||res.j.error))||'Token exchange failed'); }
+        spotifyAccessToken=res.j.access_token;
+        spotifyExpiresAt=Date.now()+((res.j.expires_in||3600)*1000);
+        // Clean ?code from URL without reload
+        try{ history.replaceState({}, document.title, spotifyRedirectUri()); }catch(e){}
+        showPlayerView();
+        setPlayerStatus('');
+        startSpotifyPolling();
+        fetchDevices();
+        fetchPlaylists();
+        fetchPlayback();
+      }).catch(function(err){
+        try{ history.replaceState({}, document.title, spotifyRedirectUri()); }catch(e){}
+        setPlayerStatus('Spotify sign-in failed: '+err.message+'. Check the redirect URI in your Spotify app matches '+spotifyRedirectUri()+' exactly, then try again.', true);
+        var se=$('spotError'); if(se) se.textContent='Spotify sign-in failed: '+err.message;
+      });
+  }
+  function handleSpotifyCallback(){
+    var params=new URLSearchParams(location.search);
+    var code=params.get('code'); var err=params.get('error');
+    if(err){ setPlayerStatus('Spotify sign-in was cancelled or denied ('+err+'). Tap Connect to try again.', true); try{ history.replaceState({}, document.title, spotifyRedirectUri()); }catch(e){} return; }
+    if(code){ exchangeCodeForToken(code); }
+  }
+  function spotifyFetch(path, opts){
+    opts=opts||{};
+    if(!spotifyAccessToken) return Promise.reject(new Error('Not connected'));
+    if(Date.now()>spotifyExpiresAt-30000){ clearSpotifyToken('Spotify session expired — reconnect to keep controlling playback.'); return Promise.reject(new Error('expired')); }
+    var headers=Object.assign({'Authorization':'Bearer '+spotifyAccessToken}, opts.headers||{});
+    if(opts.body && typeof opts.body!=='string'){ headers['Content-Type']='application/json'; opts.body=JSON.stringify(opts.body); }
+    return fetch('https://api.spotify.com/v1'+path, Object.assign({}, opts, {headers:headers})).then(function(r){
+      if(r.status===401){ clearSpotifyToken('Spotify session expired or revoked — reconnect.'); throw new Error('401'); }
+      if(r.status===429){ setPlayerStatus('Spotify is rate-limiting requests (429). Pausing briefly — playback info will resume shortly.', true); throw new Error('429'); }
+      return r;
+    });
+  }
+  function handleApiError(r, context){
+    if(!r) return;
+    if(r.status===403){ setPlayerStatus('Spotify refused this action (403). Starting playback needs Premium (you have it) and an active device — open Spotify on the tablet/phone first.', true); }
+    else if(r.status===404){ setPlayerStatus('No active Spotify device found (404). Open Spotify on this tablet, your phone, or an Alexa / speaker, play something once, then tap Refresh devices.', true); }
+  }
+  /* ----- Devices ----- */
+  function fetchDevices(){
+    if(!spotifyAccessToken) return;
+    spotifyFetch('/me/player/devices').then(function(r){ if(!r.ok) throw r; return r.json(); }).then(function(data){
+      var devices=(data && data.devices)||[];
+      spotifyState.devices=devices;
+      renderDevices(devices);
+    }).catch(function(e){ if(e && e.status) handleApiError(e,'devices'); });
+  }
+  function renderDevices(devices){
+    var sel=$('deviceSelect'); if(!sel) return;
+    var active=devices.filter(function(d){ return d.is_active; })[0];
+    if(active) spotifyState.deviceId=active.id;
+    if(!devices.length){
+      sel.innerHTML='<option value="">No devices found — open Spotify somewhere</option>';
+      var dn=$('deviceName'); if(dn) dn.textContent='none — open Spotify on a device';
+      var md=$('miniDevice'); if(md) md.textContent='No active device';
+      return;
+    }
+    sel.innerHTML=devices.map(function(d){
+      var label=d.name+' · '+d.type+(d.is_active?' · ● Active':'')+(d.is_restricted?' · restricted':'');
+      return '<option value="'+escHtml(d.id)+'"'+(d.is_active?' selected':'')+'>'+escHtml(label)+'</option>';
+    }).join('');
+    if(active){ var dn2=$('deviceName'); if(dn2) dn2.textContent=active.name+' ('+active.type+')'; var md2=$('miniDevice'); if(md2) md2.textContent='On '+active.name; }
+  }
+  function transferToDevice(deviceId, play){
+    if(!deviceId) return;
+    spotifyFetch('/me/player', { method:'PUT', body:{device_ids:[deviceId], play: !!play} }).then(function(r){
+      if(r.status!==204 && !r.ok) handleApiError(r,'transfer');
+      spotifyState.deviceId=deviceId;
+      setPlayerStatus('');
+      setTimeout(function(){ fetchDevices(); fetchPlayback(); }, 600);
+    }).catch(function(e){ if(e && e.status) handleApiError(e,'transfer'); });
+  }
+  /* ----- Playback state ----- */
+  function fetchPlayback(){
+    if(!spotifyAccessToken) return;
+    spotifyFetch('/me/player').then(function(r){
+      if(r.status===204){ setPlayerStatus('Nothing is playing right now. Pick a playlist below, search for a track, or open Spotify on a device and press play.', false); paintNoTrack(); return null; }
+      if(!r.ok){ handleApiError(r,'player'); return null; }
+      return r.json();
+    }).then(function(data){
+      if(!data) return;
+      if(data.device){ spotifyState.deviceId=data.device.id; var dn=$('deviceName'); if(dn) dn.textContent=data.device.name+' ('+data.device.type+')'; var md=$('miniDevice'); if(md) md.textContent='On '+data.device.name; if(typeof data.device.volume_percent==='number'){ spotifyState.volume=data.device.volume_percent; var vs=$('volSlider'); if(vs) vs.value=data.device.volume_percent; var vv=$('volVal'); if(vv) vv.textContent=data.device.volume_percent+'%'; } }
+      spotifyState.isPlaying=!!data.is_playing;
+      spotifyState.shuffle=!!data.shuffle_state;
+      spotifyState.repeat=data.repeat_state||'off';
+      var item=data.item;
+      if(item){
+        spotifyState.progressMs=data.progress_ms||0;
+        spotifyState.durationMs=item.duration_ms||0;
+        spotifyState.lastFetchAt=Date.now();
+        paintTrack(item, data);
+      } else {
+        paintNoTrack();
+      }
+      paintControls();
+    }).catch(function(){});
+    // Also keep devices fresh
+    // (lightweight — devices endpoint is cheap and keeps Alexa etc. up to date)
+  }
+  function paintNoTrack(){
+    var tt=$('trackTitle'); if(tt) tt.textContent='Nothing playing yet';
+    var ta=$('trackArtist'); if(ta) ta.textContent='Open Spotify on a device and press play, then it will appear here';
+    var al=$('trackAlbum'); if(al) al.textContent='';
+    var img=$('albumImg'); if(img) img.style.display='none';
+    var wrap=$('albumWrap'); if(wrap) wrap.classList.remove('has-art');
+    var pb=$('progBar'); if(pb) pb.style.width='0%';
+    var mt=$('miniTrack'); if(mt) mt.textContent='Nothing playing';
+    var ma=$('miniArtist'); if(ma) ma.textContent='Pick a playlist or search on the Music page';
+    var mi=$('miniAlbumImg'); if(mi) mi.style.display='none';
+    var mf=$('miniArtFallback'); if(mf) mf.style.display='';
+  }
+  function paintTrack(item, data){
+    var title=item.name||'Unknown track';
+    var artists=(item.artists||[]).map(function(a){ return a.name; }).join(', ');
+    var albumName=item.album ? item.album.name : '';
+    var artUrl='';
+    if(item.album && item.album.images && item.album.images.length){ artUrl=item.album.images[0].url; }
+    var tt=$('trackTitle'); if(tt) tt.textContent=title;
+    var ta=$('trackArtist'); if(ta) ta.textContent=artists;
+    var al=$('trackAlbum'); if(al) al.textContent=albumName;
+    var img=$('albumImg'), wrap=$('albumWrap');
+    if(img && artUrl){ img.src=artUrl; img.style.display='block'; if(wrap) wrap.classList.add('has-art'); } else if(img){ img.style.display='none'; if(wrap) wrap.classList.remove('has-art'); }
+    var mt=$('miniTrack'); if(mt) mt.textContent=title;
+    var ma=$('miniArtist'); if(ma) ma.textContent=artists;
+    var mi=$('miniAlbumImg'), mf=$('miniArtFallback');
+    if(mi && artUrl){ mi.src=artUrl; mi.style.display='block'; if(mf) mf.style.display='none'; } else if(mi){ mi.style.display='none'; if(mf) mf.style.display=''; }
+    paintProgress();
+  }
+  function paintProgress(){
+    var pb=$('progBar'); if(pb && spotifyState.durationMs) pb.style.width=(spotifyState.progressMs/spotifyState.durationMs*100)+'%';
+    var te=$('tElapsed'); if(te) te.textContent=fmtMs(spotifyState.progressMs);
+    var tt=$('tTotal'); if(tt) tt.textContent=fmtMs(spotifyState.durationMs);
+  }
+  function paintControls(){
+    var pb=$('playBtn'); if(pb) pb.textContent=spotifyState.isPlaying?'⏸':'▶';
+    var mp=$('miniPlayBtn'); if(mp) mp.textContent=spotifyState.isPlaying?'⏸':'▶';
+    var sh=$('shuffleBtn'); if(sh) sh.setAttribute('aria-pressed', spotifyState.shuffle?'true':'false');
+    var rp=$('repeatBtn'); if(rp){ rp.setAttribute('aria-pressed', spotifyState.repeat!=='off'?'true':'false'); rp.textContent=spotifyState.repeat==='track'?'🔂':'🔁'; rp.title='Repeat: '+spotifyState.repeat; }
+  }
+  function startSpotifyPolling(){
+    if(spotifyPollTimer) clearInterval(spotifyPollTimer);
+    if(spotifyProgressTimer) clearInterval(spotifyProgressTimer);
+    spotifyPollTimer=setInterval(function(){ if(!document.hidden && spotifyAccessToken){ fetchPlayback(); } }, 5000);
+    spotifyProgressTimer=setInterval(function(){
+      if(spotifyState.isPlaying && spotifyState.durationMs){
+        spotifyState.progressMs=Math.min(spotifyState.durationMs, spotifyState.progressMs+500);
+        paintProgress();
+      }
+    }, 500);
+    // Refresh devices periodically so new Alexa / phone devices appear
+    setInterval(function(){ if(!document.hidden && spotifyAccessToken){ fetchDevices(); } }, 30000);
+  }
+  /* ----- Controls ----- */
+  function spotPlayPause(){
+    if(!spotifyAccessToken) return;
+    var path=spotifyState.isPlaying?'/me/player/pause':'/me/player/play';
+    var qs=spotifyState.deviceId?('?device_id='+encodeURIComponent(spotifyState.deviceId)):'';
+    spotifyFetch(path+qs, {method:'PUT'}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'playpause'); spotifyState.isPlaying=!spotifyState.isPlaying; paintControls(); setTimeout(fetchPlayback, 500); }).catch(function(e){ if(e && e.status) handleApiError(e,'playpause'); });
+  }
+  function bindSpotifyControls(){
+    var cb=$('connectBtn'); if(cb) cb.addEventListener('click', startSpotifyAuth);
+    var mc=$('miniConnectBtn'); if(mc) mc.addEventListener('click', startSpotifyAuth);
+    var db=$('disconnectBtn'); if(db) db.addEventListener('click', function(){ clearSpotifyToken('Disconnected. Tap Connect Spotify to sign in again.'); var se=$('spotError'); if(se) se.textContent=''; setPlayerStatus(''); showConnectView(); });
+    var pb=$('playBtn'); if(pb) pb.addEventListener('click', spotPlayPause);
+    var mp=$('miniPlayBtn'); if(mp) mp.addEventListener('click', spotPlayPause);
+    var nb=$('nextBtn'); if(nb) nb.addEventListener('click', function(){ spotifyFetch('/me/player/next',{method:'POST'}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'next'); setTimeout(fetchPlayback,600); }).catch(function(){}); });
+    var pv=$('prevBtn'); if(pv) pv.addEventListener('click', function(){ spotifyFetch('/me/player/previous',{method:'POST'}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'prev'); setTimeout(fetchPlayback,600); }).catch(function(){}); });
+    var sh=$('shuffleBtn'); if(sh) sh.addEventListener('click', function(){ var next=!spotifyState.shuffle; spotifyFetch('/me/player/shuffle?state='+next,{method:'PUT'}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'shuffle'); spotifyState.shuffle=next; paintControls(); }).catch(function(){}); });
+    var rp=$('repeatBtn'); if(rp) rp.addEventListener('click', function(){ var order={off:'context',context:'track',track:'off'}; var next=order[spotifyState.repeat]||'context'; spotifyFetch('/me/player/repeat?state='+next,{method:'PUT'}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'repeat'); spotifyState.repeat=next; paintControls(); }).catch(function(){}); });
+    var vol=$('volSlider');
+    if(vol){
+      vol.addEventListener('input', function(){ var vv=$('volVal'); if(vv) vv.textContent=vol.value+'%'; });
+      vol.addEventListener('change', function(){ spotifyFetch('/me/player/volume?volume_percent='+vol.value,{method:'PUT'}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'volume'); }).catch(function(){}); });
+    }
+    var pw=$('progressWrap');
+    if(pw) pw.addEventListener('click', function(e){ if(!spotifyState.durationMs) return; var rect=pw.getBoundingClientRect(); var ratio=(e.clientX-rect.left)/rect.width; var pos=Math.floor(ratio*spotifyState.durationMs); spotifyFetch('/me/player/seek?position_ms='+pos,{method:'PUT'}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'seek'); spotifyState.progressMs=pos; paintProgress(); }).catch(function(){}); });
+    var ds=$('deviceSelect'); if(ds) ds.addEventListener('change', function(){ if(ds.value) transferToDevice(ds.value, true); });
+    var rd=$('refreshDevicesBtn'); if(rd) rd.addEventListener('click', fetchDevices);
+    var sb=$('searchBtn'); if(sb) sb.addEventListener('click', doSearch);
+    var si=$('searchInput'); if(si) si.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); doSearch(); } });
+    var rpl=$('refreshPlaylistsBtn'); if(rpl) rpl.addEventListener('click', fetchPlaylists);
+  }
+  /* ----- Playlists ----- */
+  function fetchPlaylists(){
+    if(!spotifyAccessToken) return;
+    var st=$('playlistStatus'); if(st) st.textContent='Loading your playlists…';
+    spotifyFetch('/me/playlists?limit=20').then(function(r){ if(!r.ok){ handleApiError(r,'playlists'); throw r; } return r.json(); }).then(function(data){
+      var items=(data && data.items)||[];
+      var grid=$('playlistGrid'); if(!grid) return;
+      if(!items.length){ if(st) st.textContent='No playlists found on this account yet.'; grid.innerHTML=''; return; }
+      if(st) st.textContent=items.length+' playlists · tap one to play it on the selected device';
+      grid.innerHTML='';
+      items.forEach(function(pl){
+        var btn=document.createElement('button'); btn.className='pl'; btn.type='button';
+        var imgHtml=pl.images && pl.images[0] ? '<img src="'+escHtml(pl.images[0].url)+'" alt="">' : '🎵';
+        var count=pl.tracks ? pl.tracks.total : '';
+        btn.innerHTML='<span class="pl-art">'+imgHtml+'</span><span><b>'+escHtml(pl.name)+'</b><span>'+escHtml(count+' tracks · '+(pl.owner?pl.owner.display_name:''))+'</span></span>';
+        btn.addEventListener('click', function(){ playContext(pl.uri); });
+        grid.appendChild(btn);
+      });
+    }).catch(function(){ var st2=$('playlistStatus'); if(st2) st2.textContent='Could not load playlists — check connection and try Refresh.'; });
+  }
+  function playContext(uri){
+    var qs=spotifyState.deviceId?('?device_id='+encodeURIComponent(spotifyState.deviceId)):'';
+    spotifyFetch('/me/player/play'+qs, {method:'PUT', body:{context_uri:uri}}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'play playlist'); else setPlayerStatus(''); setTimeout(fetchPlayback,700); }).catch(function(){});
+  }
+  function playTrackUri(uri){
+    var qs=spotifyState.deviceId?('?device_id='+encodeURIComponent(spotifyState.deviceId)):'';
+    spotifyFetch('/me/player/play'+qs, {method:'PUT', body:{uris:[uri]}}).then(function(r){ if(!r.ok && r.status!==204) handleApiError(r,'play track'); else setPlayerStatus(''); setTimeout(fetchPlayback,700); }).catch(function(){});
+  }
+  /* ----- Search ----- */
+  function doSearch(){
+    var input=$('searchInput'); if(!input) return;
+    var q=input.value.trim(); if(!q) return;
+    var st=$('searchStatus'); if(st) st.textContent='Searching…';
+    spotifyFetch('/search?q='+encodeURIComponent(q)+'&type=track&limit=8').then(function(r){ if(!r.ok){ handleApiError(r,'search'); throw r; } return r.json(); }).then(function(data){
+      var items=(data && data.tracks && data.tracks.items)||[];
+      var wrap=$('searchResults'); if(!wrap) return;
+      if(st) st.textContent=items.length? items.length+' results' : 'No tracks found for “'+q+'”.';
+      wrap.innerHTML='';
+      items.forEach(function(tr){
+        var row=document.createElement('div'); row.className='track-row';
+        var art=tr.album && tr.album.images && tr.album.images[2] ? tr.album.images[2].url : (tr.album && tr.album.images && tr.album.images[0] ? tr.album.images[0].url : '');
+        var artists=(tr.artists||[]).map(function(a){ return a.name; }).join(', ');
+        row.innerHTML=(art?'<img src="'+escHtml(art)+'" alt="">':'<span style="width:48px;height:48px;border-radius:8px;background:#222;display:flex;align-items:center;justify-content:center;color:#fff;flex:none">♪</span>')+'<span class="tmeta"><b>'+escHtml(tr.name)+'</b><span>'+escHtml(artists+' · '+(tr.album?tr.album.name:''))+'</span></span>';
+        var btn=document.createElement('button'); btn.textContent='▶ Play'; btn.setAttribute('aria-label','Play '+tr.name);
+        btn.addEventListener('click', function(){ playTrackUri(tr.uri); });
+        row.appendChild(btn);
+        wrap.appendChild(row);
+      });
+    }).catch(function(){ if(st) st.textContent='Search failed — try again.'; });
+  }
+  bindSpotifyControls();
+  showConnectView();
+  handleSpotifyCallback();
 })();
 </script>
 </body>
